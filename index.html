@@ -1099,9 +1099,9 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
     const angle=.014*sin(2.2*t+.9)+.011*rowing*pull-.009*work;
     const B=(a,b)=>[x+u*(a-b*angle),y+u*(b+a*angle)];
     const flat=(a,b)=>[x+a*u,y+b*u];
-    let figure=false;
+    let figure=false,jeans=false;
     const P=(f,c,th,...commands)=>{
-      const pts=carve(f,commands);stamp(pts,c,figure?.965:1);
+      const pts=carve(f,commands);stamp(pts,c,1,figure||jeans);
       if(th)keyline(pts,th*u*(figure?.64:1),ink,figure?.77:.94,true);
     };
     const S=(f,c,th,...commands)=>keyline(carve(f,commands),th*u*(figure?.73:1),c,figure?.79:.96,false,figure&&commands.length>2);
@@ -1213,8 +1213,10 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
     F(cedar,1,[0,-39],[69,-39],[76,-31],[-1,-30]);
     L(rail,2,[-2,-30],[76,-31]);
     // Bent denim knee, a faded crease and the topstitching on the hip.
+    jeans=true;
     F(denim,1.5,[-43,-38],[-31,-39,-14,-50,-1,-49],[10,-49,12,-42,9,-31],[6,-16],[-38,-19],[-47,-24,-48,-31,-43,-38]);
     F(fold,0,[-43,-37],[-20,-37],[-33,-34,-11,-36,3,-41],[-1,-36],[6,-38],[7,-19],[-40,-19]);
+    jeans=false;
     L(fade,2.3,[-21,-41],[-7,-46,6,-51,7,-41]);
     L(ink,1,[-25,-34],[-12,-36,0,-40,7,-39]);
     L(rail,.95,[-41,-39],[-40,-29],[-35,-26],[-28,-30],[-28,-39]);
@@ -1622,7 +1624,7 @@ function water(w,h,cx,cy,diameter,scene=0,mode=scene) {
   const tooth=Float32Array.from({length:32768},()=>.997-.17*grain()**5);
   let originalPress=false;
   const grainTile=Float32Array.from({length:65536},()=>grain()+grain()-1);
-  function printInk(i,j,pigment,amount){
+  function printInk(i,j,pigment,amount,solid){
     const offset=j*w+i;
     if(originalPress){blend(offset,pigment,amount*tooth[offset&32767]);return}
     const k=(i+(j<<8))&65535;
@@ -1631,9 +1633,10 @@ function water(w,h,cx,cy,diameter,scene=0,mode=scene) {
     const v=(fleck*29+pulp*10)|0;
     const lift=c=>Math.max(0,Math.min(255,c+v));
     const tone=(255<<24)|(lift((pigment>>>16)&255)<<16)|(lift((pigment>>>8)&255)<<8)|lift(pigment&255);
-    blend(offset,tone,amount*Math.min(1,.94+fleck*.19+pulp*.09));
+    // Solid pigment retains color grain and subpixel edge coverage.
+    blend(offset,tone,solid?amount:amount*Math.min(1,.94+fleck*.19+pulp*.09));
   }
-  function stamp(pts,color,alpha=1){
+  function stamp(pts,color,alpha=1,solid=false){
     let top=h,base=0;
     for(let i=1;i<pts.length;i+=2){top=Math.min(top,pts[i]);base=Math.max(base,pts[i])}
     for(let j=Math.max(0,Math.floor(top));j<Math.min(h,Math.ceil(base));j++){
@@ -1656,7 +1659,7 @@ function water(w,h,cx,cy,diameter,scene=0,mode=scene) {
         }
       }
       for(let m=lo;m<hi;m++)if(sums[m]){
-        printInk(m,j,color,sums[m]*alpha);sums[m]=0;
+        printInk(m,j,color,sums[m]*alpha,solid);sums[m]=0;
       }
     }
   }
