@@ -1038,16 +1038,16 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
   const night=scene===0,dusk=scene===1,morning=scene===2;
   const [ink,coal,wood,bark,cedar,rail,glint,waterBlue,denim,lapel,fold,cloth,skin,shade,light,hair,lock,edge,red,amber,cyan,page]=palette(night?
    [0x14182a,0x111427,0x835440,0x4a3640,0xa16947,0xd79456,0xffda90,0x55618c,
-    0x314d73,0x526984,0x212947,0xe5c59a,0xe1a171,0x99554d,0xffcb82,0x24202b,0x543c38,0xae774c,0xe86944,0xffb84e,0x85d5d1,0xffdfaa]:
+    0x314d73,0x526984,0x212947,0xe5c59a,0xcf9d79,0x915d53,0xffcb82,0x24202b,0x543c38,0xae774c,0xe86944,0xffb84e,0x85d5d1,0xffdfaa]:
    dusk?
    [0x252c38,0x222533,0xa86445,0x64403a,0xbd8552,0xe0aa6d,0xffdfa7,0x626e7b,
-    0x3a5d7b,0x517078,0x223849,0xffedca,0xf1b386,0xb26b54,0xffd09d,0x302a2c,0x51403a,0xaf7851,0xb94636,0xffba54,0x8acab7,0xffdfb3]:
+    0x3a5d7b,0x517078,0x223849,0xffedca,0xe5b48e,0xaa735b,0xffd09d,0x373130,0x554740,0x946f54,0xb94636,0xffba54,0x8acab7,0xffdfb3]:
    [0x203034,0x20252a,0x986040,0x583d30,0xb58050,0xd5a565,0xffe4b3,0x5e7977,
-    0x365e7a,0x577781,0x263f4e,0xf6e5c1,0xedb488,0xb67157,0xffdbab,0x2f2b2a,0x50423a,0xb2815b,0xb1492c,0xe2a249,0x70a7a1,0xffedc5]);
+    0x365e7a,0x577781,0x263f4e,0xf6e5c1,0xe2b690,0xac7964,0xffdbab,0x373332,0x51463f,0x966e4b,0xb1492c,0xe2a249,0x70a7a1,0xffedc5]);
   const [ivory,linen,thread,fade]=palette(night?
     [0xd7ac7c,0x8f6861,0xffdfaa,0x6482a5]:dusk?
-    [0xefc48a,0xc08b62,0xffe5b4,0x7894a7]:
-    [0xf2cd96,0xb5936e,0xffedbf,0x7598a9]);
+    [0xeace9f,0xb89a73,0xffe5b4,0x7894a7]:
+    [0xead2a7,0xb09b7f,0xffedbf,0x7598a9]);
   const [charcoal,shadow,trim]=palette(night?[0x414052,0x25243a,0xd6a786]:dusk?[0x454049,0x282732,0xb88973]:[0x3b4047,0x20252e,0x939595]);
   const clamp=x=>Math.min(1,Math.max(0,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -1099,11 +1099,12 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
     const angle=.014*sin(2.2*t+.9)+.011*rowing*pull-.009*work;
     const B=(a,b)=>[x+u*(a-b*angle),y+u*(b+a*angle)];
     const flat=(a,b)=>[x+a*u,y+b*u];
+    let figure=false;
     const P=(f,c,th,...commands)=>{
-      const pts=carve(f,commands);stamp(pts,c);
-      if(th)keyline(pts,th*u,ink,.94,true);
+      const pts=carve(f,commands);stamp(pts,c,figure?.965:1);
+      if(th)keyline(pts,th*u*(figure?.64:1),ink,figure?.77:.94,true);
     };
-    const S=(f,c,th,...commands)=>keyline(carve(f,commands),th*u,c,.96);
+    const S=(f,c,th,...commands)=>keyline(carve(f,commands),th*u*(figure?.73:1),c,figure?.79:.96,false,figure&&commands.length>2);
     const L=(c,th,...commands)=>S(B,c,th,...commands);
     const F=(c,th,...commands)=>P(B,c,th,...commands);
     const mark=(f,c,a,b,r)=>dot(...f(a,b),r*u,c,1);
@@ -1229,10 +1230,10 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
         b+.17*lean*(a+30)+nod*2.8-height*(slim?4:2)];
     };
     const T=(a,b)=>B(...torso(a,b));
-    const [ex,ey]=torso(-28,-89.7);
+    const [ex,ey]=torso(-28,-88.6);
     const reading=.07+work*(morning?.48:dusk?.22:.24)-watch*.51+.12*nod;
     const headAngle=mix(reading,atan2(ty-ey,tx-ex)-.08,follow)+.019*sin(t*4);
-    const headWidth=slim?.979:1.029,headHeight=slim?.918:.966;
+    const headWidth=slim?.779:.803,headHeight=slim?.79:.821;
     const H=(a,b)=>B(ex+a*headWidth*cos(headAngle)-b*headHeight*sin(headAngle),
                       ey+b*headHeight*cos(headAngle)+a*headWidth*sin(headAngle));
     // Oar pivots about the near thole pin. It lies along the gunwale at rest.
@@ -1345,7 +1346,7 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
     }
     // Two-link arms, with a short cuff and fingers following each tool.
     function arm(farArm,target){
-      const shoulder=torso(farArm?-18.5:(slim?-36:-37.5),farArm?-66:-69);
+      const shoulder=torso(farArm?-20:(slim?-34:-35),farArm?-64:-67);
       const wrist=[mix(grip[0]+(farArm?4:-4),target[0],work),mix(grip[1]-(farArm?3:0),target[1],work)];
       if(nearEar&&!farArm){wrist[0]=mix(wrist[0],nearEar[0],cue);wrist[1]=mix(wrist[1],nearEar[1],cue)}
       const dx=wrist[0]-shoulder[0],dy=wrist[1]-shoulder[1];
@@ -1353,54 +1354,54 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
       const elbow=[shoulder[0]+dx*.48-dy*bend/d,shoulder[1]+dy*.48+dx*bend/d];
       const around=(a,b)=>{const z=atan2(b[1]-a[1],b[0]-a[0]);return (r,s)=>B(mix(a[0],b[0],r)-sin(z)*s,mix(a[1],b[1],r)+cos(z)*s)};
       const scaled=(a,b,k)=>{const map=around(a,b);return (p,q)=>map(p,q*k)};
-      const width=(slim?.94:1.035)*(farArm?.955:1);
+      const width=slim?.79:.84;
       const sleeve=scaled(shoulder,elbow,width),fore=scaled(elbow,wrist,width);
-      // The upper arm rounds below the cuff, then narrows into the elbow.
-      const skinTone=farArm?shade:skin;
-      P(sleeve,skinTone,1.06,[.3,-7.1],[.51,-7.9,.68,-9.24,.91,-5.95],
-        [1.27,-5.8,1.24,6.1,1,6.28],[.84,6.55,.7,8.5,.35,7.64]);
-      S(sleeve,farArm?wood:shade,1.1,[.52,6.22],[.72,6.51,.84,5.22,.95,5.15]);
-      if(!farArm)S(sleeve,light,1.19,[.49,-5.96],[.6,-6.56,.7,-6.7,.78,-5.88]);
-      P(fore,skinTone,1.05,[-.06,-5.75],[.13,-7.39,.33,-7.9,.55,-5.63],
-        [.76,-4.04,.89,-3.31,1,-3.09],[1,3.09],[.64,4.18,.43,6.6,.16,6.63],
-        [-.15,6.85,-.28,-3.98,-.06,-5.75]);
-      oval(B,skinTone,...elbow,5.87*width,5.87*width);
-      S(fore,farArm?wood:light,1.16,[.12,-4.92],[.39,-6.86,.45,-4.16,.84,-2.63]);
-      if(!farArm){
-        S(fore,shade,.8,[.08,5.2],[.31,5.73,.49,4.53,.67,3.44]);
-      }
-      // A fitted cap and a high double-stitched hem follow the rotating shoulder.
-      P(sleeve,farArm?crease:cotton,1.12,[-.25,-6.2],[-.09,-11.08,.18,-10.98,.455,-9.18],
-        [.49,-3.8,.406,3.8,.49,9.02],[.19,10.47,-.14,11.9,-.29,5.78],
-        [-.399,1.84,-.374,-3.05,-.25,-6.2]);
-      S(sleeve,farArm?ink:crease,1.04,[.395,-9.12],[.431,-3.68,.349,3.87,.428,9.02]);
-      S(sleeve,crease,1.56,[-.08,7.97],[.08,8.73,.19,7.54,.31,5.37]);
-      S(sleeve,stitch,1.24,[-.29,-3.56],[-.16,-8.13,.053,-9.31,.29,-8.42]);
+      const tone=farArm?shade:skin;
+      P(sleeve,tone,.98,[.32,-6],[.59,-7.8,.76,-7.3,.98,-5.55],
+        [1.22,-5.1,1.24,5,1,5.85],[.85,6.25,.67,7.45,.36,7]);
+      S(sleeve,farArm?wood:shade,1.04,[.55,5.48],[.7,6.2,.84,4.65,.99,4.1]);
+      P(fore,tone,0,[-.05,-5.52],[.19,-6.8,.35,-6.68,.61,-4.55],
+        [.79,-3.55,.9,-3.05,1,-2.73],[1,2.9],[.62,4.22,.33,6.03,.06,5.95],
+        [-.19,5.99,-.24,-3.44,-.05,-5.52]);
+      oval(B,tone,...elbow,5.36*width,5.36*width);
+      S(fore,ink,.97,[.96,-2.77],[.48,-4.93,.39,-7.51,.09,-5.93]);
+      S(fore,ink,.98,[.99,2.9],[.62,4.22,.33,6.03,.06,5.95],[-.12,5.96,-.18,2.47,-.169,-.8]);
+      S(fore,farArm?wood:light,1.15,[.12,-4.32],[.37,-5.68,.54,-3.8,.89,-2.28]);
+      S(fore,shade,1.12,[.03,4.79],[.36,5.57,.44,4.43,.71,3.26]);
+      // Leave the shoulder open into the same wash as the chest.
+      const fabric=farArm?crease:cotton;
+      P(sleeve,fabric,0,[-.22,-5.4],[.01,-10,.27,-9.36,.56,-8.15],
+       [.63,-3.8,.51,3.23,.6,8.4],[.29,8.44,-.03,10.91,-.22,5.6],[-.34,2,-.33,-3,-.22,-5.4]);
+      S(sleeve,ink,1.07,[.6,8.4],[.29,8.44,-.03,10.91,-.22,5.6],[-.34,2,-.33,-3,-.22,-5.4]);
+      S(sleeve,ink,.92,[.56,-8.15],[.63,-3.8,.51,3.23,.6,8.4]);
+      S(sleeve,farArm?ink:crease,1.02,[.52,-8.02],[.58,-3,.47,4,.55,8.36]);
+      S(sleeve,crease,1.66,[.54,-7.86],[.4,-6.14,.2,-8.56,.03,-7.34]);
+      S(sleeve,crease,1.4,[.41,7.83],[.28,6.67,.13,6.97,.06,4.46]);
+      S(sleeve,stitch,1.31,[-.19,4.43],[-.04,7.44,.16,7.12,.31,6.02]);
       const [a,b]=wrist;
-      oval(B,farArm?shade:skin,a+1,b,5.1,3.8,.95);
-      for(let i=0;i<3;i++)S(B,i===0?light:shade,1,[a+1,b-2+1.5*i],[a+6,b-1+1.5*i]);
+      P(B,tone,.44,[a-2.5,b-1.87],[a+.4,b-4.65,a+3,b-3.35,a+5.75,b-1.2],
+        [a+6.5,b+.76,a+4.1,b+2.9,a+1.2,b+3.05],[a-2.4,b+2.25]);
+      for(let i=0;i<2;i++)S(B,shade,.73,[a+1.4,b-.8+1.28*i],[a+5.6,b+.1+1.28*i]);
       if(!farArm&&tip&&work>.12){
         const v=work;
         const from=[a-12*v,b+(b-tip[1])*1.26*v],to=[a+(tip[0]-a)*v,b+(tip[1]-b)*v];
         L(ink,1.9,from,to);L(red,1.3,from,[a-6*v,b+(b-tip[1])*.64*v]);
-        mark(B,light,a+2,b+1,2);
+        mark(B,light,a+2,b+1,.82);
       }
     }
+    figure=true;
     arm(true,far);
     // Shoulder slope, curved hem and a hollow at the waist.
-    const shirt=(a,b)=>T(-28+(a+28)*(slim?.925:1.022),b);
-    P(T,skin,1.05,[-36,-88],[-19,-86],[-20,-79,-20,-76,-18.5,-73],[-27,-70,-34,-72,-37,-75]);
-    P(T,shade,0,[-35,-83],[-20,-84],[-20,-77],[-25,-77,-30,-79,-35,-83]);
-    P(shirt,cotton,1.23,[-44.7,-38],[-42.9,-47,-50.4,-55.5,-49.7,-65.3],
-      [-49.6,-73.2,-42.5,-76.6,-36,-77.7],[-30,-72,-24,-72,-19,-74.8],
-      [-11.9,-72,-7.8,-66.5,-8.95,-61.8],[-9.9,-57.2,-15.3,-51.4,-15.65,-46.1],
-      [-15,-42],[-22,-39,-34,-36,-44.7,-38]);
-    P(shirt,crease,0,[-44,-39],[-43,-46,-46,-53,-46.8,-61.6],[-39,-53,-34,-50,-21,-54],
-      [-36,-47.4],[-25,-48.3],[-32,-43,-40,-43,-44,-39]);
+    const shirt=(a,b)=>T(-28+(a+28)*(slim?.845:.896),b);
+    P(T,skin,1.05,[-34,-88],[-21,-86],[-22,-79,-20,-76,-18.5,-73],[-27,-70,-34,-72,-37,-75]);
+    P(T,shade,0,[-33,-84],[-21,-83],[-21,-77],[-25,-77,-30,-79,-35,-83]);
+    P(shirt,cotton,1.23,[-46,-38],[-43,-53,-54,-68,-36,-77],
+      [-30,-72,-24,-72,-19,-74],[-9,-67,-9,-62,-12,-56],[-14,-51,-15,-47,-14,-42],[-20,-39,-34,-36,-47,-38]);
+    P(shirt,crease,0,[-45,-39],[-43,-46,-48,-54,-44,-63],[-41,-54,-44,-49,-23,-52],
+      [-38,-47],[-25,-47],[-32,-43,-43,-43,-45,-39]);
     S(shirt,ink,1,[-38,-76],[-32,-70,-25,-69,-18,-73]);
-    S(shirt,stitch,1.4,[-44,-73],[-42,-74,-39,-75,-37,-75]);
-    S(shirt,crease,1,[-42,-40],[-35,-39,-23,-42,-17,-45]);
-    S(shirt,crease,.96,[-25,-56.7],[-20,-56.4,-15.6,-58,-13,-60.3]);
+    S(shirt,stitch,1.4,[-43,-70],[-42,-73,-39,-74,-37,-75]);
+    S(shirt,crease,1,[-43,-40],[-35,-39,-22,-42,-16,-45]);
     // Face in three-quarter profile. Keep the far brow narrow in perspective.
     const blink=pulse(7.65,7.72,7.76,7.84)+pulse(13.2,13.26,13.32,13.4);
     const smile=Math.max(.9*watch,follow,.4*nod,.28*(1-work));
@@ -1413,11 +1414,11 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
     S(H,light,1,[11.8,-4.7],[12.75,-.9],[14,.9]);
     S(H,shade,.77,[11.1,1.4],[12,2.3,13.8,2.8,14.4,1.6]);
     S(H,lock,.7,[10.2,1.76],[11.65,2.02]);
-    P(H,hair,0,[1.8,-5.82],[3.4,-8.6,7.95,-8.35,9.8,-6.47],
+    P(H,hair,0,[1.8,-5.82],[3.4,-8.04,7.95,-7.89,9.8,-6.47],
       [9.92,-5.84,9.43,-5.29,8.45,-5.47],[5.6,-6.43,3.7,-6.32,1.8,-5.82]);
     S(H,hair,1.42,[12.93,-6.05],[14,-6.63,14.9,-6.54,15.6,-6.07]);
     S(H,ink,1.02,[3.07,-2.62-.55*smile],[5.15,-4.25+.98*blink,7.54,-4+.8*blink,9.3,-2.85]);
-    mark(H,coal,6.93+follow*.99,-2.77-.41*follow,1.24-blink);
+    mark(H,coal,6.93+follow*.99,-2.77-.41*follow,1.07-blink);
     S(H,hair,.84,[12.92,-2.89],[13.75,-3.44,14.62,-3.42,15.26,-2.8]);
     mark(H,coal,14.42+.26*follow,-2.73-.32*follow,.87-.78*blink);
     // One quiet ink stroke at rest, a narrow sliver of light during the glance.
@@ -1442,10 +1443,13 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
       [3.23,-10.54,1.22,-11,-.16,-10.85],[-2,-9,-.1,-3.8,-2.59,.18],[-4,-2,-5,-2,-5,1]);
     P(H,lock,0,[-15,-9],[-13,-16,-9,-19,-5,-16],[-3,-22,7,-23,10,-18],
       [7,-20,4,-17,5,-15],[1,-17,-1,-16,-3,-12],[-8,-16,-9,-9,-15,-9]);
+    S(H,hair,.87,[13,-20],[17,-18,20,-14,24,-16+wind]);
+    S(H,hair,.86,[9,-16],[11,-12,8,-9,6,-9+wind]);
+    S(H,edge,.68,[-12,-14],[-9,-19,-5,-13,-2,-18]);
     S(H,hair,1.04,[-14,-12],[-20,-20,-10,-24+wind,-8,-19]);
     S(H,hair,1.12,[-7,-19],[-7,-25+wind,-1,-27,4,-21]);
     S(H,hair,1.02,[3,-21],[11,-26,12,-19,17,-21+wind]);
-    S(H,edge,.87,[-15,-13],[-14,-17,-8,-20,-7,-16],[-5,-12,-12,-10,-11,-14]);
+    S(H,edge,.78,[-15,-13],[-14,-17,-8,-20,-7,-16],[-7,-13,-11,-10,-12,-12]);
     S(H,edge,.8,[-6,-17],[-5,-22,2,-23,4,-18],[6,-15,1,-13,-1,-15]);
     S(H,edge,.78,[6,-19],[9,-22,15,-17,11,-15],[8,-13,7,-16,8,-17]);
     S(H,lock,1.4,[12,-18],[19,-21,16,-12,22,-13+wind]);
@@ -1470,6 +1474,7 @@ function rowboat({w,h,scene,stamp,carve,keyline,line,dab,dot,landscape,passerby}
       L(ink,1.3,[ex-5,ey+8],[ex-1,ey+39,-25,-17,25,-35]);
     }
     arm(false,hand);
+    figure=false;
     // Foreground hull: bent planks, scarf joints, lashings and a thin pale chine.
     F(wood,1.9,[-116,-34],[-61,-19,48,-17,115,-32],[103,-19,98,-5,75,-1],[32,3,-58,3,-87,-3],[-103,-11,-106,-24,-116,-34]);
     F(bark,.65,[-105,-20],[-45,-7,55,-7,105,-21],[92,-5,85,-3,73,-1],[6,4,-58,3,-86,-3],[-95,-6,-99,-13,-105,-20]);
